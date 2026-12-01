@@ -2,8 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BackButton } from "@/components/TopBar";
-import { CHATS_KEY, ONBOARDING_KEY, PROFILE_KEY, SAVED_KEY, TEXT_SIZE_KEY, REDUCE_MOTION_KEY, useLocal, useReducedMotion, type TextSize } from "@/lib/store";
+import { CHATS_KEY, ONBOARDING_KEY, PROFILE_KEY, SAVED_KEY, TEXT_SIZE_KEY, REDUCE_MOTION_KEY, LANGUAGE_KEY, useLocal, useReducedMotion, type TextSize } from "@/lib/store";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -23,6 +24,7 @@ function SettingsPage() {
   const navigate = useNavigate();
   const [textSize, setTextSize] = useLocal<TextSize>(TEXT_SIZE_KEY, "default");
   const [reduce, setReduce] = useLocal<boolean>(REDUCE_MOTION_KEY, false);
+  const [language, setLanguage] = useLocal<string>(LANGUAGE_KEY, "en");
   const effectiveReduce = useReducedMotion();
   const rows = ["Notifications", "Terms & Conditions", "Help"];
   return (
@@ -35,6 +37,20 @@ function SettingsPage() {
         <p className="font-semibold uppercase tracking-widest">Privacy</p>
         <p className="mt-1 text-muted-foreground">Your pin shows your neighbourhood only. We never track live location.</p>
       </div>
+      <section aria-labelledby="language-title" className="border-b border-muted px-4 py-4">
+        <h2 id="language-title" className="label">Language</h2>
+        <Select value={language === "en" ? language : "en"} onValueChange={(value) => {
+          if (!setLanguage(value)) toast("Your language preference couldn’t be saved. Your device storage may be full.");
+        }}>
+          <SelectTrigger aria-labelledby="language-title" aria-describedby="language-note" className="field mt-3 min-h-11 w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="en" className="min-h-11">English</SelectItem>
+          </SelectContent>
+        </Select>
+        <p id="language-note" className="mt-2 text-xs text-muted-foreground">Currently available in English.</p>
+      </section>
       <section aria-labelledby="accessibility-title" className="border-b border-muted px-4 py-4">
         <h2 id="accessibility-title" className="label">Accessibility</h2>
         <p className="mt-3 text-sm">Text size</p>

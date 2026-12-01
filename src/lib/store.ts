@@ -93,6 +93,7 @@ export function useSavedEvents() {
 
 export const TEXT_SIZE_KEY = "named.text-size";
 export const REDUCE_MOTION_KEY = "named.reduce-motion";
+export const LANGUAGE_KEY = "named.language";
 export type TextSize = "default" | "large" | "extra-large";
 export const motionIsReduced = (system: boolean, preference: boolean) => system || preference;
 
