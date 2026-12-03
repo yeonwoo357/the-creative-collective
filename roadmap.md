@@ -12,9 +12,9 @@
 
 # Saved-profile globe previews
 
-- [ ] Fix overlapping pin previews and touch selection so each saved person opens correctly.
-- [ ] Verify multiple saved profiles, profile links and existing globe navigation in the preview.
+- [ ] Finish globe selection fixes — paused at the user's request; overlapping dot targets still need checking.
+- [ ] Complete globe verification — profile selectors and matching links checked; remaining checks paused at the user's request.
 
 # Tone-of-voice review
 
-- [ ] Review the supplied tone guide and suggest ten UI-copy changes without applying them.
+- [x] Review current app wording and suggest ten UI-copy changes without applying them; the linked guide was inaccessible, so use the existing project tone rules.
