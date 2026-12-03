@@ -5,6 +5,7 @@ import { LocateFixed, MapPin, Star } from "@/components/PixelIcons";
 import { writeLocal, ONBOARDING_KEY, PROFILE_KEY, EMPTY_PROFILE, type MyProfile, type Onboarding } from "@/lib/store";
 import { discountCodeForEmail } from "@/lib/offer";
 import { ProfileForm } from "@/components/ProfileForm";
+import { useI18n } from "@/lib/i18n";
 import namedLogo from "@/assets/named-logo-white.png";
 
 export const Route = createFileRoute("/onboarding")({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/onboarding")({
 });
 
 function OnboardingPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
@@ -75,10 +77,10 @@ function OnboardingPage() {
 
       {step === 0 && (
         <form className="flex flex-1 flex-col" onSubmit={(e) => { e.preventDefault(); if (name.trim()) next(); }}>
-          <Heading title="What's your name?" sub="This is how you'll show up on the map." />
+          <Heading title={t("YOUR PEOPLE ARE OUT THERE.")} sub={t("Alt creatives. Real work. Cute chaos. Come find ur lot.")} />
           <label className="sr-only" htmlFor="name">Your name</label>
           <input id="name" className="field" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
-          <button className="btn btn-primary mt-3 w-full" disabled={!name.trim()}>Next</button>
+          <button className="btn btn-primary mt-3 w-full" disabled={!name.trim()}>{t("U READY ??")}</button>
           <p className="mt-auto pt-10 text-center text-sm">
             Already have an account?{" "}
             <button type="button" className="link-u min-h-11 font-semibold" onClick={() => toast("No real accounts just yet, bestie.")}>
@@ -138,7 +140,7 @@ function OnboardingPage() {
 
       {step === 3 && (
         <div className="flex flex-1 flex-col">
-          <Heading title="Are you here to discover or be discovered?" />
+          <Heading title={t("NOBODY MAKES COOL STUFF ALONE.")} sub={t("Find your lot. Show them what you make. Do both. Obviously.")} />
           <Choice active={intent === "discover"} onClick={() => setIntent("discover")}>Discover</Choice>
           <p className="my-3 text-center text-sm text-muted-foreground">or</p>
           <Choice active={intent === "discovered"} onClick={() => setIntent("discovered")}>Be discovered</Choice>
@@ -149,7 +151,7 @@ function OnboardingPage() {
 
       {step === 4 && (
         <div className="flex flex-col">
-          <Heading title="Build your collective" sub="Show us what you make. You can change all of this later." />
+          <Heading title={t("SHOW US UR WEIRD.")} sub={t("Ur work. Ur obsessions. The stuff you can’t stop making.")} />
           <ProfileForm
             initial={{ ...EMPTY_PROFILE, neighbourhood: location.trim() && location.trim().toLowerCase() !== "london" ? location.trim() : "" }}
             submitLabel="Let's go"

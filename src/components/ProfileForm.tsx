@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { fileToAvatar, filesToMedia } from "@/lib/media";
 import { DISCIPLINES, NEIGHBOURHOODS } from "@/lib/data";
 import type { MyProfile } from "@/lib/store";
+import { useI18n } from "@/lib/i18n";
 import { MediaItem } from "./Portfolio";
 
 /** Shared by onboarding ("Build your collective") and Edit profile. */
@@ -20,6 +21,7 @@ export function ProfileForm({
   showDiscipline?: boolean;
   children?: React.ReactNode;
 }) {
+  const { t } = useI18n();
   const [p, setP] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [picBusy, setPicBusy] = useState(false);
@@ -148,7 +150,7 @@ export function ProfileForm({
           id="pf-about"
           className="field mt-2 min-h-24 py-3"
           maxLength={240}
-          placeholder="A line or two about you and your work."
+          placeholder={t("Give us the lore. What do you make, and why can’t you stop?")}
           value={p.about}
           onChange={(e) => up({ about: e.target.value })}
         />

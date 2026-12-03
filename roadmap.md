@@ -18,3 +18,8 @@
 # Tone-of-voice review
 
 - [x] Review current app wording and suggest ten UI-copy changes without applying them; the linked guide was inaccessible, so use the existing project tone rules.
+
+# Approved tone-of-voice changes
+
+- [x] Apply suggestions 1–9 to onboarding, profile setup, globe hint and empty states; leave Events unchanged.
+- [x] Check onboarding steps and updated empty states in the phone preview; seven existing language/offer tests pass. Home hint checked; headless WebGL reported an error, and no globe rendering changes were made.

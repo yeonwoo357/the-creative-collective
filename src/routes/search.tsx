@@ -96,8 +96,9 @@ function SearchPage() {
 
       {results.length === 0 ? (
         <div className="px-4 py-16 text-center">
-          <p className="font-semibold">{t("No matches this time.")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t("Try another word or tap “All” — the collective is growing.")}</p>
+          <p className="font-semibold">{t("NOBODY. RUDE.")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Try another craft or neighbourhood.")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Ur people are being elusive.")}</p>
         </div>
       ) : (
         <>

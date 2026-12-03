@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BackButton } from "@/components/TopBar";
 import { getCreative, altOf } from "@/lib/data";
+import { useI18n } from "@/lib/i18n";
 import { useRecent } from "@/lib/store";
 
 export const Route = createFileRoute("/recent")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Recently viewed — NAMED Collective" },
       { name: "description", content: "Creatives you've looked at lately." },
       { property: "og:title", content: "Recently viewed — NAMED Collective" },
@@ -16,6 +19,7 @@ export const Route = createFileRoute("/recent")({
 });
 
 function RecentPage() {
+  const { t } = useI18n();
   const { recent, clear, ready } = useRecent();
   const list = recent.map(getCreative).filter((c) => !!c);
   return (
@@ -35,8 +39,8 @@ function RecentPage() {
       </div>
       {ready && list.length === 0 ? (
         <div className="px-4 py-16 text-center">
-          <p className="font-bold">Nothing here yet.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Profiles you open will show up here.</p>
+          <p className="font-bold">{t("GO ON, FALL DOWN A RABBIT HOLE.")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Profiles you open will wait here for round two.")}</p>
           <Link to="/" className="btn btn-primary mt-6">
             Explore the globe
           </Link>

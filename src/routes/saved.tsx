@@ -62,8 +62,8 @@ function SavedPage() {
           {list.length > 0 && <div className="px-4 py-4"><Link to="/" search={{ ids: savedGlobeIds(saved, creatives) }} className="btn btn-secondary w-full"><Globe2 className="size-4" /> {t("View on globe")}</Link></div>}
           {ready && list.length === 0 ? (
             <div className="px-4 py-16 text-center">
-              <p className="font-semibold">{t("Nothing saved yet.")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">Tap Save on a profile and they'll live here.</p>
+              <p className="font-semibold">{t("NO CREATIVE CRUSHES YET ??")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("Save the people whose work makes ur brain fizz.")}</p>
               <Link to="/search" className="btn btn-primary mt-6">{t("Find someone")}</Link>
             </div>
           ) : (

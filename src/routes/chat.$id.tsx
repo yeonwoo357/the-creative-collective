@@ -17,6 +17,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useI18n } from "@/lib/i18n";
 import { getCreative, altOf } from "@/lib/data";
 import {
   ONBOARDING_KEY,
@@ -49,6 +50,7 @@ const REASONS = ["Spam or scam", "Harassment", "Inappropriate content", "Pretend
 type ThreadTab = "chat" | "portfolio";
 
 function Thread() {
+  const { t } = useI18n();
   const { id } = Route.useParams();
   const [chats, setChats, ready] = useChats();
   const [profile] = useMyProfile();
@@ -166,7 +168,11 @@ function Thread() {
           <div role="log" aria-label={`Messages with ${c.name}`} className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
             <p className="text-center text-xs text-muted-foreground">Double tap to like a message</p>
             {ready && messages.length === 0 && (
-              <p className="py-10 text-center text-sm text-muted-foreground">No messages yet. Say hi!</p>
+              <div className="py-10 text-center text-sm">
+                <p className="font-bold">{t("EVERY ICONIC COLLAB STARTS A BIT AWKWARD.")}</p>
+                <p className="mt-2 text-muted-foreground">{t("Skip the pitch deck.")}</p>
+                <p className="text-muted-foreground">{t("Tell them what caught ur eye.")}</p>
+              </div>
             )}
             {messages.map((message) => {
               const mine = message.from === "me";
