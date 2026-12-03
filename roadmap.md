@@ -23,3 +23,4 @@
 
 - [x] Apply suggestions 1–9 to onboarding, profile setup, globe hint and empty states; leave Events unchanged.
 - [x] Check onboarding steps and updated empty states in the phone preview; seven existing language/offer tests pass. Home hint checked; headless WebGL reported an error, and no globe rendering changes were made.
+- [x] Explain Discover and Be discovered individually, with matching translations and a reminder that neither choice limits access.

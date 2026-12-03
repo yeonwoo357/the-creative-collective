@@ -141,10 +141,12 @@ function OnboardingPage() {
       {step === 3 && (
         <div className="flex flex-1 flex-col">
           <Heading title={t("NOBODY MAKES COOL STUFF ALONE.")} sub={t("Find your lot. Show them what you make. Do both. Obviously.")} />
-          <Choice active={intent === "discover"} onClick={() => setIntent("discover")}>Discover</Choice>
-          <p className="my-3 text-center text-sm text-muted-foreground">or</p>
-          <Choice active={intent === "discovered"} onClick={() => setIntent("discovered")}>Be discovered</Choice>
-          <p className="mt-4 text-center text-xs text-muted-foreground">This will not affect your ability to do either.</p>
+          <Choice active={intent === "discover"} onClick={() => setIntent("discover")}>{t("Discover")}</Choice>
+          <p className="mt-2 text-center text-sm text-muted-foreground">{t("Looking for ur people? Find creatives to work with or book.")}</p>
+          <p className="my-3 text-center text-sm text-muted-foreground">{t("or")}</p>
+          <Choice active={intent === "discovered"} onClick={() => setIntent("discovered")}>{t("Be discovered")}</Choice>
+          <p className="mt-2 text-center text-sm text-muted-foreground">{t("Want eyes on ur work? Show what you make so people can find and contact you.")}</p>
+          <p className="mt-4 text-center text-xs text-muted-foreground">{t("Pick what brings you here. You can still do both — no locking you in.")}</p>
           <button className="btn btn-primary mt-auto w-full" disabled={!intent} onClick={next}>Next</button>
         </div>
       )}
