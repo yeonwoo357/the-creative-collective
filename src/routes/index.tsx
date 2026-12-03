@@ -248,8 +248,6 @@ function Home() {
         </form>
         <div className="mt-2 text-center text-xs text-muted-foreground">
           <p className="font-bold text-foreground">{t("SPIN IT. FIND UR LOT.")}</p>
-          <p>{t("Tap a pin. See who’s making things in your ends.")}</p>
-          <p>{t("Double-tap to come back home.")}</p>
         </div>
         {highlight.length > 0 && (
           <div className="pointer-events-auto mt-3">
