@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "sonner";
 import { useAccessibility } from "@/lib/store";
 import { TabBar } from "@/components/TabBar";
+import { useDocumentLanguage } from "@/lib/i18n";
 
 function NotFoundComponent() {
   return (
@@ -134,6 +135,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   useAccessibility();
+  useDocumentLanguage();
   const { queryClient } = Route.useRouteContext();
 
   return (

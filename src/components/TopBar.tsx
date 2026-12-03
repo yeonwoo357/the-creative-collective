@@ -1,15 +1,15 @@
 import { useRouter } from "@tanstack/react-router";
 import { ChevronLeft } from "@/components/PixelIcons";
 import type { ReactNode } from "react";
+import { useI18n } from "@/lib/i18n";
 
 export function BackButton({ className = "" }: { className?: string }) {
   const router = useRouter();
+  const { t } = useI18n();
   return (
     <button
-      aria-label="Back"
-      onClick={() =>
-        window.history.length > 1 ? router.history.back() : router.navigate({ to: "/" })
-      }
+      aria-label={t("Back")}
+      onClick={() => window.history.length > 1 ? router.history.back() : router.navigate({ to: "/" })}
       className={`icon-btn ${className}`}
     >
       <ChevronLeft className="size-[18px]" />

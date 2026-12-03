@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/TopBar";
 import { getCreative, altOf } from "@/lib/data";
 import { timeAgo, useChats } from "@/lib/store";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/chat/")({
   head: () => ({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/chat/")({
 });
 
 function ChatList() {
+  const { t } = useI18n();
   const [chats, , ready] = useChats();
   const [now, setNow] = useState(0);
   useEffect(() => {
@@ -26,12 +28,12 @@ function ChatList() {
   }, []);
   return (
     <div className="flex-1">
-      <PageHeader title="Chat" />
+      <PageHeader title={t("Chat")} />
       {ready && chats.length === 0 ? (
         <div className="px-4 py-16 text-center">
-          <p className="font-semibold">No chats yet.</p>
-          <p className="mt-1 text-sm text-muted-foreground">Find someone you vibe with and tap DM me.</p>
-          <Link to="/search" className="btn btn-primary mt-6">Find someone</Link>
+          <p className="font-semibold">{t("No chats yet.")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Find someone you vibe with and tap DM me.")}</p>
+          <Link to="/search" className="btn btn-primary mt-6">{t("Find someone")}</Link>
         </div>
       ) : (
         <ul>
@@ -46,7 +48,7 @@ function ChatList() {
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{c.name}</span>
                     <span className="block truncate text-sm text-muted-foreground">
-                      {ch.blocked ? "Blocked" : `${last?.from === "me" ? "You: " : ""}${last?.text ?? ""}`}
+                      {ch.blocked ? t("Blocked") : `${last?.from === "me" ? t("You: ") : ""}${last?.text ?? ""}`}
                     </span>
                   </span>
                   <span className="self-start pt-1 text-xs text-muted-foreground">{last && now ? timeAgo(last.at, now) : ""}</span>

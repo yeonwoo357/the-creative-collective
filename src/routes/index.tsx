@@ -5,6 +5,7 @@ import { Globe, HOME_VIEW, fitView, type Pin } from "@/components/Globe";
 import { SpaceBackground } from "@/components/SpaceBackground";
 import { FILTERS, categoryLabel, NEIGHBOURHOODS, PLACES, altOf, creatives, searchCreatives } from "@/lib/data";
 import { EVENTS, whenLabel } from "@/lib/events";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 import namedLogo from "@/assets/named-logo-white.png";
 import {
   ONBOARDING_KEY,
@@ -66,8 +67,14 @@ const eventPins: Pin[] = EVENTS.map((e) => ({
 const allPins: Pin[] = [...pins, ...eventPins];
 
 const DISC = FILTERS.filter((d) => d !== "All");
+const categoryKeys: Record<(typeof FILTERS)[number], MessageKey> = {
+  All: "All", Tattoo: "Tattoo", Hair: "Hair", Piercing: "Piercing", Nails: "Nails",
+  "Art & Illustration": "Art & Illustration", Photographer: "Photography", DJ: "Music/DJ",
+  Stylist: "Stylist", Fashion: "Fashion", Modelling: "Modelling",
+};
 
 function Home() {
+  const { t } = useI18n();
   const { ids } = Route.useSearch();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
@@ -129,7 +136,7 @@ function Home() {
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-4 pt-5">
         <div className="pointer-events-auto relative flex items-center justify-between">
-          <Link to="/me" aria-label="Your profile" className="icon-btn overflow-hidden">
+          <Link to="/me" aria-label={t("Your profile")} className="icon-btn overflow-hidden">
             {pic ? (
               <img src={pic} alt="" className="size-full rounded-full object-cover" />
             ) : (
@@ -142,10 +149,10 @@ function Home() {
             className="pointer-events-none absolute left-1/2 top-1/2 h-[68px] w-auto -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_0_12px_rgb(248_188_255/0.35)]"
           />
           <div className="flex gap-2">
-            <Link to="/saved" aria-label="Saved profiles" className="icon-btn">
+            <Link to="/saved" aria-label={t("Saved profiles")} className="icon-btn">
               <Bookmark className="size-[18px]" />
             </Link>
-            <Link to="/settings" aria-label="Settings" className="icon-btn">
+            <Link to="/settings" aria-label={t("Settings")} className="icon-btn">
               <Settings className="size-[18px]" />
             </Link>
           </div>
@@ -169,7 +176,7 @@ function Home() {
             <span className="orb">
               <Search className="size-5" strokeWidth={2} />
             </span>
-            <span className="sr-only">Search creatives, places</span>
+            <span className="sr-only">{t("Search creatives, places")}</span>
             <input
               type="search"
               value={q}
@@ -179,7 +186,7 @@ function Home() {
               }}
               onFocus={() => setOpen(true)}
               onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-              placeholder="Find your people, places…"
+              placeholder={t("Find your people, places…")}
               aria-expanded={open}
               aria-controls="home-suggest"
               className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-white/70"
@@ -192,7 +199,7 @@ function Home() {
             >
               {sugPeople.length > 0 && (
                 <>
-                  <p className="label px-2 pb-1 pt-1 text-white/60">Creatives</p>
+                  <p className="label px-2 pb-1 pt-1 text-white/60">{t("Creatives")}</p>
                   {sugPeople.map((c) => (
                     <Link
                       key={c.id}
@@ -210,11 +217,11 @@ function Home() {
               )}
               {sugDisc.length > 0 && (
                 <>
-                  <p className="label px-2 pb-1 pt-2 text-white/60">Disciplines</p>
+                  <p className="label px-2 pb-1 pt-2 text-white/60">{t("Disciplines")}</p>
                   <div className="flex flex-wrap gap-2 px-1 pb-1">
                     {sugDisc.map((d) => (
                       <button key={d} type="button" className="chip" onClick={() => goSearch(categoryLabel(d))}>
-                        {categoryLabel(d)}
+                        {t(categoryKeys[d])}
                       </button>
                     ))}
                   </div>
@@ -222,7 +229,7 @@ function Home() {
               )}
               {sugHoods.length > 0 && (
                 <>
-                  <p className="label px-2 pb-1 pt-2 text-white/60">Neighbourhoods</p>
+                  <p className="label px-2 pb-1 pt-2 text-white/60">{t("Neighbourhoods")}</p>
                   <div className="flex flex-wrap gap-2 px-1 pb-1">
                     {sugHoods.map((n) => (
                       <button key={n} type="button" className="chip" onClick={() => goSearch(n)}>
@@ -233,18 +240,18 @@ function Home() {
                 </>
               )}
               <button type="submit" className="btn btn-primary mt-2 w-full">
-                See all
+                {t("See all")}
               </button>
             </div>
           )}
         </form>
         <p className="mt-2 text-center text-xs text-white/70">
-          Give it a spin · tap a pin · double-tap to recentre
+          {t("Give it a spin · tap a pin · double-tap to recentre")}
         </p>
         {highlight.length > 0 && (
           <div className="pointer-events-auto mt-3 flex justify-center">
             <Link to="/" className="chip gap-1.5" aria-pressed="true">
-              {highlight.length} pinned <X className="size-3.5" aria-label="Clear" />
+              {highlight.length} {t("pinned")} <X className="size-3.5" aria-label={t("Clear")} />
             </Link>
           </div>
         )}

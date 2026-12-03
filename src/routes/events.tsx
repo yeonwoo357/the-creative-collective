@@ -22,9 +22,9 @@ import {
   downloadIcs,
   goingCount,
   spotsLeft,
-  whenLabel,
 } from "@/lib/events";
 import { useRsvp, useSavedEvents } from "@/lib/store";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/events")({
   validateSearch: (s: Record<string, unknown>): { tab?: "all" | "named" } =>
@@ -46,6 +46,7 @@ export const Route = createFileRoute("/events")({
 });
 
 function EventsPage() {
+  const { t, locale } = useI18n();
   const { tab: urlTab } = Route.useSearch();
   const navigate = useNavigate({ from: "/events" });
   const section: "all" | "named" = urlTab === "named" ? "named" : "all";
@@ -83,32 +84,37 @@ function EventsPage() {
   const booked = EVENTS.filter((e) => going.includes(e.id));
   const leftToday = today ? votesLeft(voteStore, today) : MAX_DAILY_VOTES;
 
+  const dateLabel = (date: string) => new Intl.DateTimeFormat(locale, {
+    weekday: "short", day: "numeric", month: "short", timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+  const when = (event: (typeof EVENTS)[number]) => `${dateLabel(event.date)} · ${event.start}–${event.end}`;
+
   const statusText = (() => {
-    if (myTeam?.entry || soloEntry?.entry) return "Entry sent";
-    if (myTeam) return `Team: ${myTeam.name}`;
-    if (soloEntry) return "Going solo";
-    if (applied.length > 0) return `Applied to ${applied.length} team${applied.length > 1 ? "s" : ""}`;
-    return "Not entered yet";
+    if (myTeam?.entry || soloEntry?.entry) return t("Entry sent");
+    if (myTeam) return t("Team: {name}", { name: myTeam.name });
+    if (soloEntry) return t("Going solo");
+    if (applied.length > 0) return t("Applied to {count} teams", { count: applied.length });
+    return t("Not entered yet");
   })();
 
   return (
     <div className="flex-1 px-4 pb-8 pt-5">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold uppercase tracking-wide">Events</h1>
+        <h1 className="text-2xl font-semibold uppercase tracking-wide">{t("Events")}</h1>
         <Link
           to="/saved"
           search={{ tab: "events" }}
           className="chip min-h-11 gap-1.5 px-3"
-          aria-label="Saved events"
+          aria-label={t("Saved events")}
         >
           <Bookmark className="size-4" />
-          <span>Saved</span>
+          <span>{t("Saved")}</span>
         </Link>
       </div>
 
       <div
         role="tablist"
-        aria-label="Events section"
+        aria-label={t("Events section")}
         className="glass mt-4 grid grid-cols-2 rounded-full p-1"
       >
         {(
@@ -131,7 +137,7 @@ function EventsPage() {
                   : "text-white/65 hover:text-foreground"
               }`}
             >
-              {label}
+              {k === "all" ? t("All events") : "Get Named"}
             </button>
           );
         })}
@@ -148,58 +154,58 @@ function EventsPage() {
           >
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[var(--pink)]">
               <Star className="size-4" active />
-              <span>New competition</span>
+              <span>{t("New competition")}</span>
             </div>
             <h2 className="mt-2 text-2xl font-bold uppercase tracking-wider">GET NAMED</h2>
-            <p className="mt-1 text-lg">The professional idea competition</p>
+            <p className="mt-1 text-lg">{t("The professional idea competition")}</p>
             <p className="mt-3 text-sm text-white/80">
               Pitch an idea for NAMED Collective with your crew, or go solo. App users pick the winners.
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
               <div className="rounded-2xl border border-white/15 bg-black/35 p-3">
-                <div className="text-white/60">Brief</div>
-                <div className="mt-0.5 font-bold">Set by NAMED</div>
+                <div className="text-white/60">{t("Brief")}</div>
+                <div className="mt-0.5 font-bold">{t("Set by NAMED")}</div>
               </div>
               <div className="rounded-2xl border border-white/15 bg-black/35 p-3">
-                <div className="text-white/60">Dates</div>
+                <div className="text-white/60">{t("Dates")}</div>
                 <div className="mt-0.5 font-bold">TBC</div>
               </div>
               <div className="rounded-2xl border border-white/15 bg-black/35 p-3">
-                <div className="text-white/60">Teams</div>
-                <div className="mt-0.5 font-bold">Solo or up to 4</div>
+                <div className="text-white/60">{t("Teams")}</div>
+                <div className="mt-0.5 font-bold">{t("Solo or up to 4")}</div>
               </div>
               <div className="rounded-2xl border border-white/15 bg-black/35 p-3">
-                <div className="text-white/60">Prize</div>
+                <div className="text-white/60">{t("Prize")}</div>
                 <div className="mt-0.5 font-bold">TBC</div>
               </div>
             </div>
 
             <div className="mt-4 rounded-2xl border border-[var(--pink)]/30 bg-black/40 p-3.5">
               <div className="text-xs font-bold uppercase tracking-wider text-[var(--pink)]">
-                This round&apos;s brief
+                {t("This round’s brief")}
               </div>
               <p className="mt-1 text-sm text-white/90">{COMP_BRIEF}</p>
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2.5 text-xs">
-              <span className="text-white/65">Your status</span>
+              <span className="text-white/65">{t("Your status")}</span>
               <span className="font-bold text-[var(--pink)]">{statusText}</span>
             </div>
 
             <div className="mt-5 flex flex-col gap-2.5">
               <Link to="/competition/join" className="btn btn-primary w-full">
-                Join the competition
+                {t("Join the competition")}
               </Link>
               <Link to="/competition/vote" className="btn btn-secondary w-full">
-                Vote · {leftToday} of {MAX_DAILY_VOTES} left today
+                {t("Vote · {left} of {max} left today", { left: leftToday, max: MAX_DAILY_VOTES })}
               </Link>
             </div>
           </section>
         </div>
       ) : (
         <>
-      <div role="tablist" aria-label="Events filter" className="mt-4 grid grid-cols-2 border-b border-white/15">
+      <div role="tablist" aria-label={t("Events section")} className="mt-4 grid grid-cols-2 border-b border-white/15">
         {(["available", "booked"] as const).map((k) => (
           <button
             key={k}
@@ -211,14 +217,14 @@ function EventsPage() {
               tab === k ? "profile-active-tab" : "text-white/65"
             }`}
           >
-            {k === "available" ? "Available" : `Booked (${booked.length})`}
+            {k === "available" ? t("Available") : `${t("Booked")} (${booked.length})`}
           </button>
         ))}
       </div>
 
       {tab === "available" && (
         <>
-          <div className="mt-4 grid grid-cols-6 gap-1.5" role="group" aria-label="Select day">
+          <div className="mt-4 grid grid-cols-6 gap-1.5" role="group" aria-label={t("Select day")}>
             {WEEK.map((d) => {
               const p = dayParts(d);
               const selected = d === day;
@@ -238,7 +244,7 @@ function EventsPage() {
                       : "border-white/15 bg-white/5 text-white/80"
                   }`}
                 >
-                  <span className="uppercase">{p.dow}</span>
+                  <span className="uppercase">{dateLabel(d)}</span>
                   <span className="text-lg font-bold leading-tight">{p.day}</span>
                   {has && <span className="mt-0.5 size-1.5 rounded-full bg-[var(--pink)]" aria-hidden="true" />}
                 </button>
@@ -248,8 +254,8 @@ function EventsPage() {
 
           {available.length === 0 ? (
             <div className="glass mt-4 rounded-[22px] p-6 text-center">
-              <p className="font-bold">No events on {dayParts(day).dow} {dayParts(day).day} {dayParts(day).month}.</p>
-              <p className="mt-1 text-sm text-white/65">Pick another day above to see what's on.</p>
+              <p className="font-bold">{t("No events on {date}.", { date: dateLabel(day) })}</p>
+              <p className="mt-1 text-sm text-white/65">{t("Pick another day above to see what’s on.")}</p>
             </div>
           ) : (
             <ul className="mt-4 space-y-3">
@@ -260,7 +266,7 @@ function EventsPage() {
                   <li key={e.id} className="glass relative rounded-[22px] p-3">
                     <button
                       type="button"
-                      aria-label={saved ? `Unsave ${e.title}` : `Save ${e.title}`}
+                      aria-label={saved ? t("Unsave {title}", { title: e.title }) : t("Save {title}", { title: e.title })}
                       aria-pressed={saved}
                       onClick={() => toggleSave(e.id)}
                       className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full"
@@ -275,7 +281,7 @@ function EventsPage() {
                       />
                       <div className="min-w-0 flex-1">
                         <h2 className="truncate text-lg font-bold">{e.title}</h2>
-                        <p className="mt-0.5 text-xs text-[var(--pink)]">{whenLabel(e)}</p>
+                        <p className="mt-0.5 text-xs text-[var(--pink)]">{when(e)}</p>
                         <p className="mt-1 flex items-center gap-1 text-xs text-white/70">
                           <MapPin className="size-3.5 shrink-0" />
                           <span className="truncate">{e.neighbourhood}, {e.city}</span>
@@ -294,7 +300,7 @@ function EventsPage() {
                         ))}
                       </div>
                       <span className="tag text-xs">
-                        {spotsLeft(e, false)} spots left · {goingCount(e, false)} going
+                        {t("{spots} spots left · {going} going", { spots: spotsLeft(e, false), going: goingCount(e, false) })}
                       </span>
                     </div>
                   </li>
@@ -308,8 +314,8 @@ function EventsPage() {
       {tab === "booked" && (
         booked.length === 0 ? (
           <div className="glass mt-4 rounded-[22px] p-6 text-center">
-            <p className="font-bold">No booked events yet.</p>
-            <p className="mt-1 text-sm text-white/65">Join an event from Available and it will show here.</p>
+            <p className="font-bold">{t("No booked events yet.")}</p>
+            <p className="mt-1 text-sm text-white/65">{t("Join an event from Available and it will show here.")}</p>
           </div>
         ) : (
           <ul className="mt-4 space-y-3">
@@ -319,7 +325,7 @@ function EventsPage() {
                 <li key={e.id} className="glass relative rounded-[22px] p-4">
                   <button
                     type="button"
-                    aria-label={saved ? `Unsave ${e.title}` : `Save ${e.title}`}
+                    aria-label={saved ? t("Unsave {title}", { title: e.title }) : t("Save {title}", { title: e.title })}
                     aria-pressed={saved}
                     onClick={() => toggleSave(e.id)}
                     className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full"
@@ -334,7 +340,7 @@ function EventsPage() {
                     />
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate text-lg font-bold">{e.title}</h2>
-                      <p className="mt-0.5 text-xs text-[var(--pink)]">{whenLabel(e)}</p>
+                      <p className="mt-0.5 text-xs text-[var(--pink)]">{when(e)}</p>
                       <p className="mt-1 flex items-center gap-1 text-xs text-white/75">
                         <MapPin className="size-3.5 shrink-0" />
                         <span>{e.address}</span>
@@ -342,28 +348,28 @@ function EventsPage() {
                     </div>
                   </Link>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/70">
-                    <span>{goingCount(e, true)} going · {spotsLeft(e, true)} spots left</span>
+                    <span>{t("{spots} spots left · {going} going", { spots: spotsLeft(e, true), going: goingCount(e, true) })}</span>
                   </div>
                   <div className="mt-3 flex gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         downloadIcs(e);
-                        toast("Calendar file downloaded");
+                        toast(t("Calendar file downloaded"));
                       }}
                       className="btn btn-primary flex-1"
                     >
-                      Add to calendar
+                      {t("Add to calendar")}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
                         toggle(e.id);
-                        toast("Booking cancelled");
+                        toast(t("Booking cancelled"));
                       }}
                       className="btn btn-secondary"
                     >
-                      Cancel
+                      {t("Cancel")}
                     </button>
                   </div>
                 </li>
@@ -391,7 +397,7 @@ function EventsPage() {
           >
             <button
               type="button"
-              aria-label="Close competition announcement"
+              aria-label={t("Close competition announcement")}
               onClick={() => setShowPopup(false)}
               className="icon-btn absolute right-4 top-4"
             >
@@ -400,31 +406,31 @@ function EventsPage() {
 
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[var(--pink)]">
               <Star className="size-4" active />
-              <span>New competition</span>
+              <span>{t("New competition")}</span>
             </div>
             <h2 id="get-named-dialog-title" className="mt-3 text-2xl font-bold uppercase tracking-wider">
               GET NAMED
             </h2>
-            <p className="mt-1 text-lg">The professional idea competition</p>
+            <p className="mt-1 text-lg">{t("The professional idea competition")}</p>
             <p className="mt-3 text-sm text-white/85">
               Pitch an idea for NAMED Collective with your crew, or go solo. App users pick the winners.
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
               <div className="rounded-2xl border border-white/15 bg-black/35 p-3">
-                <div className="text-white/60">Brief</div>
-                <div className="mt-0.5 font-bold">Set by NAMED</div>
+                <div className="text-white/60">{t("Brief")}</div>
+                <div className="mt-0.5 font-bold">{t("Set by NAMED")}</div>
               </div>
               <div className="rounded-2xl border border-white/15 bg-black/35 p-3">
-                <div className="text-white/60">Dates</div>
+                <div className="text-white/60">{t("Dates")}</div>
                 <div className="mt-0.5 font-bold">TBC</div>
               </div>
               <div className="rounded-2xl border border-white/15 bg-black/35 p-3">
-                <div className="text-white/60">Teams</div>
-                <div className="mt-0.5 font-bold">Solo or up to 4</div>
+                <div className="text-white/60">{t("Teams")}</div>
+                <div className="mt-0.5 font-bold">{t("Solo or up to 4")}</div>
               </div>
               <div className="rounded-2xl border border-white/15 bg-black/35 p-3">
-                <div className="text-white/60">Prize</div>
+                <div className="text-white/60">{t("Prize")}</div>
                 <div className="mt-0.5 font-bold">TBC</div>
               </div>
             </div>
@@ -435,14 +441,14 @@ function EventsPage() {
                 onClick={() => setShowPopup(false)}
                 className="btn btn-primary w-full"
               >
-                Join the competition
+                {t("Join the competition")}
               </Link>
               <Link
                 to="/competition/vote"
                 onClick={() => setShowPopup(false)}
                 className="btn btn-secondary w-full"
               >
-                Vote for teams
+                {t("Vote for teams")}
               </Link>
             </div>
           </div>

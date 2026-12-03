@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BackButton } from "@/components/TopBar";
-import { CHATS_KEY, ONBOARDING_KEY, PROFILE_KEY, SAVED_KEY, TEXT_SIZE_KEY, REDUCE_MOTION_KEY, LANGUAGE_KEY, useLocal, useReducedMotion, type TextSize } from "@/lib/store";
+import { CHATS_KEY, ONBOARDING_KEY, PROFILE_KEY, SAVED_KEY, TEXT_SIZE_KEY, REDUCE_MOTION_KEY, useLocal, useReducedMotion, type TextSize } from "@/lib/store";
+import { isLanguage, LANGUAGES, useI18n, type MessageKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -24,54 +25,60 @@ function SettingsPage() {
   const navigate = useNavigate();
   const [textSize, setTextSize] = useLocal<TextSize>(TEXT_SIZE_KEY, "default");
   const [reduce, setReduce] = useLocal<boolean>(REDUCE_MOTION_KEY, false);
-  const [language, setLanguage] = useLocal<string>(LANGUAGE_KEY, "en");
   const effectiveReduce = useReducedMotion();
-  const rows = ["Notifications", "Terms & Conditions", "Help"];
+  const { language, setLanguage, t } = useI18n();
+  const rows: MessageKey[] = ["Notifications", "Terms & Conditions", "Help"];
+  const textSizes: { value: TextSize; label: MessageKey }[] = [
+    { value: "default", label: "Default" },
+    { value: "large", label: "Large" },
+    { value: "extra-large", label: "Extra large" },
+  ];
+
   return (
     <div className="flex-1">
       <div className="flex items-center gap-2 px-4 pt-4">
         <BackButton className="border-0" />
-        <h1 className="text-2xl font-semibold uppercase tracking-wide">Settings</h1>
+        <h1 className="text-2xl font-semibold uppercase tracking-wide">{t("Settings")}</h1>
       </div>
       <div className="mt-4 border-y border-muted px-4 py-4 text-sm">
-        <p className="font-semibold uppercase tracking-widest">Privacy</p>
-        <p className="mt-1 text-muted-foreground">Your pin shows your neighbourhood only. We never track live location.</p>
+        <p className="font-semibold uppercase tracking-widest">{t("Privacy")}</p>
+        <p className="mt-1 text-muted-foreground">{t("Your pin shows your neighbourhood only. We never track live location.")}</p>
       </div>
       <section aria-labelledby="language-title" className="border-b border-muted px-4 py-4">
-        <h2 id="language-title" className="label">Language</h2>
-        <Select value={language === "en" ? language : "en"} onValueChange={(value) => {
-          if (!setLanguage(value)) toast("Your language preference couldn’t be saved. Your device storage may be full.");
+        <h2 id="language-title" className="label">{t("Language")}</h2>
+        <Select value={language} onValueChange={(value) => {
+          if (isLanguage(value) && !setLanguage(value)) toast(t("Your language preference couldn’t be saved. Your device storage may be full."));
         }}>
           <SelectTrigger aria-labelledby="language-title" aria-describedby="language-note" className="field mt-3 min-h-11 w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="en" className="min-h-11">English</SelectItem>
+            {LANGUAGES.map(({ value, label }) => (
+              <SelectItem key={value} value={value} className="min-h-11">{label}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
-        <p id="language-note" className="mt-2 text-xs text-muted-foreground">Currently available in English.</p>
+        <p id="language-note" className="mt-2 text-xs text-muted-foreground">{t("App controls change language. Names, places and creative writing stay as written.")}</p>
       </section>
       <section aria-labelledby="accessibility-title" className="border-b border-muted px-4 py-4">
-        <h2 id="accessibility-title" className="label">Accessibility</h2>
-        <p className="mt-3 text-sm">Text size</p>
-        <div role="group" aria-label="Text size" className="mt-2 flex flex-wrap gap-2">
-          {([ ["default", "Default"], ["large", "Large"], ["extra-large", "Extra large"] ] as const).map(([value, label]) => <Button key={value} variant="ghost" className="chip min-h-11" aria-pressed={textSize === value} onClick={() => setTextSize(value)}>{label}</Button>)}
+        <h2 id="accessibility-title" className="label">{t("Accessibility")}</h2>
+        <p className="mt-3 text-sm">{t("Text size")}</p>
+        <div role="group" aria-label={t("Text size")} className="mt-2 flex flex-wrap gap-2">
+          {textSizes.map(({ value, label }) => <Button key={value} variant="ghost" className="chip min-h-11" aria-pressed={textSize === value} onClick={() => setTextSize(value)}>{t(label)}</Button>)}
         </div>
         <label className="mt-4 flex min-h-11 items-center justify-between gap-3">
-          <span>Reduce motion</span>
-          <Switch aria-label="Reduce motion" className="min-h-11 min-w-11" checked={effectiveReduce} onCheckedChange={() => setReduce(!reduce)} />
+          <span>{t("Reduce motion")}</span>
+          <Switch aria-label={t("Reduce motion")} className="min-h-11 min-w-11" checked={effectiveReduce} onCheckedChange={() => setReduce(!reduce)} />
         </label>
-        <p className="mt-1 text-xs text-muted-foreground">A calmer spin. Your device’s motion preference stays on too.</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t("A calmer spin. Your device’s motion preference stays on too.")}</p>
       </section>
       <ul>
-        <li>
-          <Link to="/edit-profile" className="flex min-h-14 w-full items-center border-b border-muted px-4 hover:bg-muted">Edit profile</Link>
-        </li>
-        <li><Link to="/get-verified" className="flex min-h-14 w-full items-center border-b border-muted px-4 hover:bg-muted">Get verified</Link></li>
-        {rows.map((r) => (
-          <li key={r}>
-            <button onClick={() => toast("Not active in this prototype just yet")} className="flex min-h-14 w-full items-center border-b border-muted px-4 text-left hover:bg-muted">
-              {r}
+        <li><Link to="/edit-profile" className="flex min-h-14 w-full items-center border-b border-muted px-4 hover:bg-muted">{t("Edit profile")}</Link></li>
+        <li><Link to="/get-verified" className="flex min-h-14 w-full items-center border-b border-muted px-4 hover:bg-muted">{t("Get verified")}</Link></li>
+        {rows.map((row) => (
+          <li key={row}>
+            <button onClick={() => toast(t("Not active in this prototype just yet"))} className="flex min-h-14 w-full items-center border-b border-muted px-4 text-left hover:bg-muted">
+              {t(row)}
             </button>
           </li>
         ))}
@@ -87,7 +94,7 @@ function SettingsPage() {
             navigate({ to: "/onboarding" });
           }}
         >
-          Start fresh
+          {t("Start fresh")}
         </button>
       </div>
     </div>

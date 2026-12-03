@@ -6,6 +6,7 @@ import { EVENTS, whenLabel } from "@/lib/events";
 import { useSaved, useSavedEvents } from "@/lib/store";
 
 import { savedGlobeIds } from "@/lib/discovery";
+import { useI18n, type MessageKey } from "@/lib/i18n";
 
 type SavedTab = "profiles" | "works" | "events";
 
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/saved")({
 });
 
 function SavedPage() {
+  const { t } = useI18n();
   const { tab = "profiles" } = Route.useSearch();
   const navigate = useNavigate({ from: "/saved" });
   const { saved, toggle, ready } = useSaved();
@@ -37,8 +39,8 @@ function SavedPage() {
 
   return (
     <div className="flex-1">
-      <div className="flex items-center gap-2 px-4 pt-4"><BackButton className="border-0" /><h1 className="text-2xl font-semibold uppercase tracking-wide">Saved</h1></div>
-      <div role="tablist" aria-label="Saved filter" className="mt-3 grid grid-cols-3 border-b border-white/15 px-4">
+      <div className="flex items-center gap-2 px-4 pt-4"><BackButton className="border-0" /><h1 className="text-2xl font-semibold uppercase tracking-wide">{t("Saved")}</h1></div>
+      <div role="tablist" aria-label={t("Saved filter")} className="mt-3 grid grid-cols-3 border-b border-white/15 px-4">
         {(["profiles", "works", "events"] as const).map((k) => (
           <button
             key={k}
@@ -50,19 +52,19 @@ function SavedPage() {
               tab === k ? "profile-active-tab" : "text-white/65"
             }`}
           >
-            {k}
+            {t(({ profiles: "Profiles", works: "Works", events: "Events" } as const)[k] satisfies MessageKey)}
           </button>
         ))}
       </div>
 
       {tab === "profiles" && (
         <>
-          {list.length > 0 && <div className="px-4 py-4"><Link to="/" search={{ ids: savedGlobeIds(saved, creatives) }} className="btn btn-secondary w-full"><Globe2 className="size-4" /> View on globe</Link></div>}
+          {list.length > 0 && <div className="px-4 py-4"><Link to="/" search={{ ids: savedGlobeIds(saved, creatives) }} className="btn btn-secondary w-full"><Globe2 className="size-4" /> {t("View on globe")}</Link></div>}
           {ready && list.length === 0 ? (
             <div className="px-4 py-16 text-center">
-              <p className="font-semibold">Nothing saved yet.</p>
+              <p className="font-semibold">{t("Nothing saved yet.")}</p>
               <p className="mt-1 text-sm text-muted-foreground">Tap Save on a profile and they'll live here.</p>
-              <Link to="/search" className="btn btn-primary mt-6">Find someone</Link>
+              <Link to="/search" className="btn btn-primary mt-6">{t("Find someone")}</Link>
             </div>
           ) : (
             <ul>
@@ -75,7 +77,7 @@ function SavedPage() {
                       <span className="block text-xs text-muted-foreground">{c.role} · {c.neighbourhood}, {c.city}</span>
                     </span>
                   </Link>
-                  <button aria-label={`Unsave ${c.name}`} onClick={() => toggle(c.id)} className="flex size-11 items-center justify-center">
+                  <button aria-label={t("Unsave {name}", { name: c.name })} onClick={() => toggle(c.id)} className="flex size-11 items-center justify-center">
                     <Bookmark className="size-5" fill="currentColor" />
                   </button>
                 </li>
@@ -87,7 +89,7 @@ function SavedPage() {
 
       {tab === "works" && (
         <div className="px-4 py-16 text-center">
-          <p className="font-semibold">No saved works yet.</p>
+          <p className="font-semibold">{t("No saved works yet.")}</p>
           <p className="mt-1 text-sm text-muted-foreground">Saved works will appear here once work saving is added.</p>
         </div>
       )}
@@ -95,9 +97,9 @@ function SavedPage() {
       {tab === "events" && (
         eventsReady && eventList.length === 0 ? (
           <div className="px-4 py-16 text-center">
-            <p className="font-semibold">No saved events yet.</p>
+            <p className="font-semibold">{t("No saved events yet.")}</p>
             <p className="mt-1 text-sm text-muted-foreground">Tap the star on an event to save it here.</p>
-            <Link to="/events" className="btn btn-primary mt-6">Browse events</Link>
+            <Link to="/events" className="btn btn-primary mt-6">{t("Browse events")}</Link>
           </div>
         ) : (
           <ul>
@@ -110,7 +112,7 @@ function SavedPage() {
                     <span className="block text-xs text-muted-foreground">{whenLabel(e)}</span>
                   </span>
                 </Link>
-                <button aria-label={`Unsave ${e.title}`} onClick={() => toggleEvent(e.id)} className="flex size-11 items-center justify-center">
+                <button aria-label={t("Unsave {name}", { name: e.title })} onClick={() => toggleEvent(e.id)} className="flex size-11 items-center justify-center">
                   <Bookmark className="size-5" active />
                 </button>
               </li>
