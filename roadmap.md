@@ -7,5 +7,5 @@
 # Onboarding welcome offer
 
 - [x] Add the NAMED Collective email 10% off message to sign-up.
-- [x] Reveal an animated NAMED10 code pop-up for any valid email domain.
+- [x] Reveal an animated LOCKEDIN code pop-up for any valid email domain.
 - [x] Verify the code, copy action, continuation and reduced-motion behaviour in the preview.

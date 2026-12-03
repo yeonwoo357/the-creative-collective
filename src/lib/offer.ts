@@ -1,4 +1,4 @@
-export const ONBOARDING_DISCOUNT_CODE = "NAMED10";
+export const ONBOARDING_DISCOUNT_CODE = "LOCKEDIN";
 
 /** The prototype offers the same welcome code for every valid email domain. */
 export function discountCodeForEmail(email: string): string | null {
