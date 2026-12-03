@@ -101,6 +101,7 @@ function Home() {
       : navigate({ to: "/profile/$id", params: { id } });
 
   const highlight = useMemo(() => (ids ? ids.split(",") : []), [ids]);
+  useEffect(() => { setPreview(null); }, [ids]);
   const visiblePins = useMemo(
     () => (highlight.some((id) => id.startsWith("event:")) ? allPins : pins),
     [highlight],
@@ -249,10 +250,23 @@ function Home() {
           {t("Give it a spin · tap a pin · double-tap to recentre")}
         </p>
         {highlight.length > 0 && (
-          <div className="pointer-events-auto mt-3 flex justify-center">
+          <div className="pointer-events-auto mt-3">
+            <div className="flex justify-center">
             <Link to="/" className="chip gap-1.5" aria-pressed="true">
               {highlight.length} {t("pinned")} <X className="size-3.5" aria-label={t("Clear")} />
             </Link>
+            </div>
+            {highlight.length > 1 && (
+              <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                {visiblePins.filter((pin) => highlight.includes(pin.id)).map((pin) => (
+                  <button key={pin.id} type="button" className="chip min-h-11 shrink-0 gap-2"
+                    aria-pressed={preview === pin.id} onClick={() => setPreview(pin.id)}>
+                    <img src={pin.avatar} alt="" className="size-7 rounded-full object-cover" />
+                    {pin.title}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

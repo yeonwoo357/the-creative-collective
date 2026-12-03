@@ -5,6 +5,7 @@ import land110 from "world-atlas/land-110m.json";
 import countries110 from "world-atlas/countries-110m.json";
 import { LocateFixed, Minus, Plus } from "@/components/PixelIcons";
 import type { GlobeInstance } from "globe.gl";
+import { ownsPreview, pinTapAction } from "@/lib/globe-preview";
 
 const topo = land110 as any;
 export const land = feature(topo, topo.objects.land) as any;
@@ -160,6 +161,8 @@ export function Globe({
   const worldRef = useRef<GlobeInstance | null>(null);
   const offRef = useRef(mode === "intro" ? 0 : DOWN);
   const els = useRef(new Map<string, PinEl>());
+  const pinsRef = useRef(pins);
+  pinsRef.current = pins;
   const hlRef = useRef<Set<string> | null>(null);
   const onPinRef = useRef(onPin);
   onPinRef.current = onPin;
@@ -346,7 +349,7 @@ export function Globe({
       spin(true);
 
       world
-        .htmlElementsData(pins)
+        .htmlElementsData(pinsRef.current)
         .htmlLat((d: object) => (d as Pin).lat)
         .htmlLng((d: object) => (d as Pin).lng)
         .htmlAltitude(0.004)
@@ -433,7 +436,20 @@ export function Globe({
       const top = safeTop ?? h * SAFE_TOP;
       const cardHeight = p.querySelector<HTMLElement>(".globe-pop")?.offsetHeight ?? CARD_H;
       if (!s || s.x < 0 || s.x > cw || s.y < 0 || s.y > h) return null;
-      if (force) return { x: clamp(s.x, CARD_W / 2 + 8, cw - CARD_W / 2 - 8), y: clamp(s.y - cardHeight / 2 - 20, top + cardHeight / 2, h - cardHeight / 2 - 12), flip: false };
+      if (force) {
+        // Keep the card below the selected cluster's 44px targets, not over other people.
+        const cluster = [...els.current.values()].filter((el) => el.__vis && el.__pin &&
+          (hlRef.current?.has(el.__pin.id) || el.__pin.id === previewRef.current));
+        const lowest = Math.max(s.y, ...cluster.map((el) => el.__pin
+          ? w.getScreenCoords(el.__pin.lat, el.__pin.lng, 0.004).y : s.y));
+        const below = Math.max(top, lowest + 34) + cardHeight / 2;
+        return {
+          x: clamp(s.x, CARD_W / 2 + 8, cw - CARD_W / 2 - 8),
+          y: below + cardHeight / 2 <= h - 12 ? below
+            : clamp(s.y - cardHeight / 2 - 34, top + cardHeight / 2, h - cardHeight / 2 - 12),
+          flip: false,
+        };
+      }
       if (s.x < CARD_W / 2 || s.x > cw - CARD_W / 2) return null;
       if (s.y - cardHeight - 20 >= top) return { x: s.x, y: s.y - cardHeight / 2 - 20, flip: false };
       if (s.y + cardHeight + 20 <= h - 8) return { x: s.x, y: s.y + cardHeight / 2 + 20, flip: true };
@@ -502,6 +518,8 @@ export function Globe({
       );
       // Mouse: hover previews, click opens. Touch/keyboard: first tap or focus previews, second tap opens.
       let viaMouse = false;
+      let selectedBeforeTap: string | null = null;
+      let pointerFocus = false;
       const hideT = { t: undefined as ReturnType<typeof setTimeout> | undefined };
       const preview = () => {
         clearTimeout(hideT.t);
@@ -524,8 +542,15 @@ export function Globe({
       };
       el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") preview(); });
       el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") leave(); });
-      el.addEventListener("pointerdown", (e) => (viaMouse = e.pointerType === "mouse"));
-      el.addEventListener("focusin", preview);
+      el.addEventListener("pointerdown", (e) => {
+        viaMouse = e.pointerType === "mouse";
+        selectedBeforeTap = previewRef.current;
+        pointerFocus = true;
+      });
+      el.addEventListener("focusin", () => { if (!pointerFocus) preview(); });
+      el.addEventListener("pointerup", () => { pointerFocus = false; });
+      el.addEventListener("pointercancel", () => { pointerFocus = false; });
+      el.addEventListener("keydown", () => { viaMouse = false; pointerFocus = false; });
       el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget as Node | null)) leave(); });
       const open = () => onPinRef.current?.(pin.id);
       el.querySelector(".globe-card-body")?.addEventListener("click", (e) => {
@@ -542,7 +567,9 @@ export function Globe({
       });
       el.querySelector(".globe-dot")?.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (viaMouse || previewRef.current === pin.id) return open();
+        // Pointer focus happens before click; it must not turn the first tap into an open.
+        const previous = (e as MouseEvent).detail === 0 ? previewRef.current : selectedBeforeTap;
+        if (pinTapAction(pin.id, previous, viaMouse) === "open") return open();
         preview();
         if (el.dataset["show"] === "true") return;
         // First tap on a bare dot: fly closer so clustered pins separate, then show its card.
@@ -555,16 +582,15 @@ export function Globe({
           toPov({ lambda: -pin.lng, phi: -pin.lat, k: 0, altitude: alt }),
           motionRef.current ? 0 : 1100,
         );
-        setTimeout(
+        timers.push(setTimeout(
           () => {
+            if (disposed || !ownsPreview(pin.id, previewRef.current)) return;
             for (const other of els.current.values())
               if (other !== el) other.dataset["show"] = "false";
-            el.dataset["flip"] = String(placeCard(el)?.flip ?? false);
-            el.dataset["show"] = "true";
-            el.__shownAt = Date.now();
+            refreshCardsRef.current?.();
           },
           motionRef.current ? 0 : 1100,
-        );
+        ));
         resumeT.current = setTimeout(() => spin(true), 6000);
       });
       els.current.set(pin.id, el);
@@ -602,6 +628,16 @@ export function Globe({
     spin(!hlRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlight?.join(",")]);
+
+  // Reconcile data when profile/event highlights change without remounting the home route.
+  useEffect(() => {
+    const world = worldRef.current;
+    if (!world) return;
+    const ids = new Set(pins.map((pin) => pin.id));
+    for (const id of els.current.keys()) if (!ids.has(id)) els.current.delete(id);
+    world.htmlElementsData(pins);
+    refreshCardsRef.current?.();
+  }, [pins]);
 
   // ---------- fly to a target view, then immediately open its previews ----------
   useEffect(() => {

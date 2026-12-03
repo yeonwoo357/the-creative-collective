@@ -49,3 +49,4 @@ use the editor.
 
 - Accessibility preferences use the existing local store; one root hook scales CSS type tokens and combines system/user reduced motion so every screen shares the same settings.
 - Launch sample image aliases reuse existing local stylist/photographer assets without mutating the original creatives or media.
+- Globe touch decisions use selection captured before focus; delayed flights must retain selection ownership, so older previews cannot replace a newer person.
