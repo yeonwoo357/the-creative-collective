@@ -281,6 +281,46 @@
   animation: intro-spin 2.4s linear infinite;
 }
 
+/* Onboarding welcome code: a soft spring-in, with reduced motion handled below. */
+.discount-overlay {
+  animation: discount-fade-in 180ms ease-out both;
+}
+.discount-card {
+  border: 1px solid var(--glass-edge);
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--rose) 38%, transparent),
+    color-mix(in srgb, var(--plum) 78%, var(--background)) 52%,
+    var(--background)
+  );
+  box-shadow: var(--liquid-shadow);
+  animation: discount-card-in 480ms cubic-bezier(0.2, 1.45, 0.4, 1) both;
+}
+.discount-star {
+  animation: discount-star-in 520ms 100ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.discount-code {
+  border: 1px dashed var(--pink);
+  background: var(--glass);
+  color: var(--pink);
+  animation: discount-code-in 400ms 160ms ease-out both;
+}
+@keyframes discount-fade-in {
+  from { opacity: 0; }
+}
+@keyframes discount-card-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.88); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes discount-star-in {
+  from { opacity: 0; transform: rotate(-24deg) scale(0.4); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+@keyframes discount-code-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* ---------- iPhone 16 frame (393 × 852 pt) ---------- */
 .phone-stage {
   min-height: 100dvh;

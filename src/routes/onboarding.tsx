@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { LocateFixed, MapPin } from "@/components/PixelIcons";
+import { LocateFixed, MapPin, Star } from "@/components/PixelIcons";
 import { writeLocal, ONBOARDING_KEY, PROFILE_KEY, EMPTY_PROFILE, type MyProfile, type Onboarding } from "@/lib/store";
+import { discountCodeForEmail } from "@/lib/offer";
 import { ProfileForm } from "@/components/ProfileForm";
 import namedLogo from "@/assets/named-logo-white.png";
 
@@ -28,8 +29,10 @@ function OnboardingPage() {
   const [password, setPassword] = useState("");
   const [terms, setTerms] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [showDiscount, setShowDiscount] = useState(false);
   const [location, setLocation] = useState("");
   const [intent, setIntent] = useState<Onboarding["intent"]>("");
+  const offerCode = discountCodeForEmail(email);
 
   const next = () => setStep((s) => s + 1);
   const finish = (profile?: MyProfile) => {
@@ -45,6 +48,16 @@ function OnboardingPage() {
       done: true,
     });
     navigate({ to: "/intro" });
+  };
+
+  const copyDiscount = async () => {
+    if (!offerCode) return;
+    try {
+      await navigator.clipboard.writeText(offerCode);
+      toast("Code copied — nice.");
+    } catch {
+      toast(`Your code is ${offerCode}`);
+    }
   };
 
   return (
@@ -76,12 +89,18 @@ function OnboardingPage() {
       )}
 
       {step === 1 && (
-        <form className="flex flex-col" onSubmit={(e) => { e.preventDefault(); if (terms) next(); }}>
+        <form className="flex flex-col" onSubmit={(e) => { e.preventDefault(); if (terms && offerCode) setShowDiscount(true); }}>
           <Heading title="Create your account" sub="Choose an email and password." />
+          <div className="glass mb-4 flex items-start gap-3 rounded-2xl p-3 text-left">
+            <Star className="mt-0.5 size-5 shrink-0" active />
+            <p className="text-sm">
+              Sign up with your <strong>NAMED Collective email</strong> to get <strong>10% off</strong>.
+            </p>
+          </div>
           <label className="sr-only" htmlFor="email">Email address</label>
-          <input id="email" type="email" className="field" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          <input id="email" type="email" required className="field" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           <label className="sr-only" htmlFor="password">Password</label>
-          <input id="password" type="password" className="field mt-3" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+          <input id="password" type="password" required className="field mt-3" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           <div className="mt-3 flex min-h-11 items-center gap-3 text-sm">
             <input id="terms" type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="size-5 accent-foreground" />
             <label htmlFor="terms">
@@ -98,7 +117,7 @@ function OnboardingPage() {
               <p>· Say hi in chat, or head to Instagram. Be kind.</p>
             </div>
           )}
-          <button className="btn btn-primary mt-3 w-full" disabled={!terms}>Next</button>
+          <button className="btn btn-primary mt-3 w-full" disabled={!terms || !password || !offerCode}>Sign up &amp; get 10% off</button>
         </form>
       )}
 
@@ -140,6 +159,35 @@ function OnboardingPage() {
               Skip for now
             </button>
           </ProfileForm>
+        </div>
+      )}
+
+      {showDiscount && offerCode && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="discount-title"
+          aria-describedby="discount-description"
+          className="discount-overlay fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
+          onKeyDown={(e) => { if (e.key === "Escape") setShowDiscount(false); }}
+        >
+          <div className="discount-card glass w-full max-w-[365px] rounded-[28px] p-6 text-center">
+            <Star className="discount-star mx-auto size-8" active />
+            <p className="mt-4 text-sm font-bold uppercase tracking-widest text-[var(--pink)]">Welcome to the collective</p>
+            <h2 id="discount-title" className="mt-2 text-3xl font-bold">You’ve got 10% off</h2>
+            <p id="discount-description" className="mt-2 text-sm text-muted-foreground">Your welcome code is ready.</p>
+            <div className="discount-code mt-5 rounded-2xl px-4 py-4" aria-label={`Discount code ${offerCode}`}>
+              <span className="text-2xl font-bold tracking-[0.18em]">{offerCode}</span>
+            </div>
+            <div className="mt-5 grid gap-2.5">
+              <button type="button" className="btn btn-primary w-full" autoFocus onClick={() => { setShowDiscount(false); next(); }}>
+                Keep going
+              </button>
+              <button type="button" className="btn btn-secondary w-full" onClick={copyDiscount}>
+                Copy code
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
