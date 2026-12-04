@@ -1,6 +1,6 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Globe2, Search as SearchIcon } from "@/components/PixelIcons";
+import { Search as SearchIcon } from "@/components/PixelIcons";
 import { BackButton } from "@/components/TopBar";
 import { FILTERS, hoodCoords, formatKm, searchCreatives, searchWork, type Filter, altOf } from "@/lib/data";
 import { ONBOARDING_KEY, useLocal, useMyProfile, useSaved, useRecent, type Onboarding } from "@/lib/store";
@@ -34,7 +34,6 @@ const categoryKeys: Record<Filter, MessageKey> = {
 
 function SearchPage() {
   const { t } = useI18n();
-  const navigate = useNavigate();
   const initial = Route.useSearch().q ?? "";
   const [q, setQ] = useState(initial);
   const [filter, setFilter] = useState<Filter>("All");
@@ -135,16 +134,6 @@ function SearchPage() {
         </>
       )}
 
-      {results.length > 0 && (
-        <div className="pointer-events-none sticky bottom-16 flex justify-center pb-4">
-          <Button variant="ghost"
-            className="btn btn-secondary pointer-events-auto rounded-full"
-            onClick={() => navigate({ to: "/", search: { ids: results.map((r) => r.c.id).join(",") } })}
-          >
-            <Globe2 className="size-4" /> {t("View on globe")}
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bookmark, MapPin, Check, Globe2, Instagram, Music2 } from "@/components/PixelIcons";
+import { Bookmark, MapPin, Check, Instagram, Music2 } from "@/components/PixelIcons";
 import { toast } from "sonner";
 import { BackButton } from "@/components/TopBar";
 import { creatives, altOf, hoodCoords, distanceKm, isVerified, type Creative } from "@/lib/data";
@@ -42,7 +42,6 @@ export function CreativePortfolio({ creative: c, embedded = true }: { creative: 
             <p className="break-all text-sm">@{c.instagram}</p>
             <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-4 shrink-0" /><span>{c.neighbourhood} · ~{km} km away</span></p>
             <p className="text-xs text-muted-foreground">{c.city}</p>
-            {!embedded && <Button asChild variant="ghost" className="mt-2 min-h-11 gap-2 px-0 text-xs"><Link to="/" search={{ ids: c.id }}><Globe2 className="size-4" />View on globe</Link></Button>}
           </div>
         </div>
         <p className="mt-4 break-words text-2xl font-bold uppercase">{c.role}</p>
