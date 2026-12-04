@@ -12,8 +12,8 @@
 
 # Saved-profile globe previews
 
-- [ ] Finish globe selection fixes — paused at the user's request; overlapping dot targets still need checking.
-- [ ] Complete globe verification — profile selectors and matching links checked; remaining checks paused at the user's request.
+- [x] Simplify View on globe to one fixed compact preview with previous/next navigation, no overlapping name labels or floating cards.
+- [x] Check saved-profile switching, matching profile links, event selection and phone/desktop layouts. Ten tests pass; existing globe land-library errors still occur in the browser, outside this layout change.
 
 # Tone-of-voice review
 

@@ -1,5 +1,6 @@
 /** Decide before focus changes selection: the first touch previews, the next opens. */
-export function pinTapAction(id: string, selectedBeforeTap: string | null, mouse: boolean): "open" | "preview" {
+export function pinTapAction(id: string, selectedBeforeTap: string | null, mouse: boolean, docked = false): "open" | "preview" {
+  if (docked) return "preview";
   return mouse || selectedBeforeTap === id ? "open" : "preview";
 }
 

@@ -11,6 +11,10 @@ describe("saved-profile globe selection", () => {
   it("opens the selected person on the second touch", () => {
     expect(pinTapAction("onyx-reed", "onyx-reed", false)).toBe("open");
   });
+  it("keeps highlighted pin taps in the compact preview, even on repeated taps or mouse clicks", () => {
+    expect(pinTapAction("onyx-reed", "onyx-reed", false, true)).toBe("preview");
+    expect(pinTapAction("nyx-calder", "onyx-reed", true, true)).toBe("preview");
+  });
   it("does not let an earlier camera completion replace the new person", () => {
     expect(ownsPreview("mira-vale", "nyx-calder")).toBe(false);
     expect(ownsPreview("nyx-calder", "nyx-calder")).toBe(true);

@@ -129,6 +129,8 @@ type Props = {
   /** Hover (mouse), focus or first tap on a pin: show its preview. null = hide. */
   onPreview?: (id: string | null) => void;
   previewId?: string | null;
+  /** Selected search results use a single preview rendered outside the globe. */
+  dockedPreview?: boolean;
 };
 
 type CardSpot = { x: number; y: number; flip: boolean };
@@ -147,7 +149,10 @@ export function Globe({
   places = [],
   onPreview,
   previewId = null,
+  dockedPreview = false,
 }: Props) {
+  const dockedRef = useRef(dockedPreview);
+  dockedRef.current = dockedPreview;
   const onPreviewRef = useRef(onPreview);
   onPreviewRef.current = onPreview;
   const motionRef = useRef(reducedMotion);
@@ -374,7 +379,9 @@ export function Globe({
             const selected = !!p.__pin && (preview ? p.__pin.id === preview : !!hl?.has(p.__pin.id));
             p.dataset["dim"] = String(!!hl && !hl.has(p.__pin?.id ?? ""));
             p.dataset["highlight"] = String(!!hl?.has(p.__pin?.id ?? ""));
+            p.dataset["selected"] = String(p.__pin?.id === preview);
             p.dataset["show"] = "false";
+            if (dockedRef.current) continue;
             if (!selected) continue;
             const spot = placeCard(p, size().h * 0.40, true);
             if (!spot) continue;
@@ -394,6 +401,7 @@ export function Globe({
         }
         for (const p of all) {
           p.dataset["highlight"] = "false";
+          p.dataset["selected"] = "false";
           const spot = placeCard(p);
           if (!spot) p.dataset["show"] = "false";
           else if (p.dataset["show"] === "true") positionCard(p, spot);
@@ -522,6 +530,7 @@ export function Globe({
       let pointerFocus = false;
       const hideT = { t: undefined as ReturnType<typeof setTimeout> | undefined };
       const preview = () => {
+        if (dockedRef.current && !hlRef.current?.has(pin.id)) return;
         clearTimeout(hideT.t);
         previewRef.current = pin.id;
         spin(false);
@@ -529,6 +538,7 @@ export function Globe({
         refreshCardsRef.current?.();
       };
       const leave = () => {
+        if (dockedRef.current) return;
         clearTimeout(hideT.t);
         hideT.t = setTimeout(() => {
           if (previewRef.current !== pin.id) return;
@@ -569,8 +579,9 @@ export function Globe({
         e.stopPropagation();
         // Pointer focus happens before click; it must not turn the first tap into an open.
         const previous = (e as MouseEvent).detail === 0 ? previewRef.current : selectedBeforeTap;
-        if (pinTapAction(pin.id, previous, viaMouse) === "open") return open();
+        if (pinTapAction(pin.id, previous, viaMouse, dockedRef.current) === "open") return open();
         preview();
+        if (dockedRef.current) return;
         if (el.dataset["show"] === "true") return;
         // First tap on a bare dot: fly closer so clustered pins separate, then show its card.
         const w = worldRef.current;
@@ -672,7 +683,7 @@ export function Globe({
     spin(!hlRef.current);
     refreshCardsRef.current?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewId, reducedMotion]);
+  }, [previewId, reducedMotion, dockedPreview]);
 
   function recentre() {
     const w = worldRef.current;
@@ -696,12 +707,12 @@ export function Globe({
   return (
     <div
       ref={wrap}
-      className="relative h-full w-full touch-none select-none overflow-hidden"
+      className={`relative h-full w-full touch-none select-none overflow-hidden ${dockedPreview ? "globe-docked" : ""}`}
       style={{ cursor: mode === "home" ? "grab" : "default" }}
     >
       <div ref={host} className="globe-host absolute inset-0" />
       {mode === "home" && (
-        <div className="glass absolute bottom-4 right-4 z-10 flex flex-col overflow-hidden rounded-full">
+        <div className={`glass absolute right-4 z-10 flex flex-col overflow-hidden rounded-full ${dockedPreview ? "top-[42%]" : "bottom-4"}`}>
           <button
             aria-label="Zoom in"
             onClick={() => zoomBy(3)}

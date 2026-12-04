@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, Search, Settings, User, X } from "@/components/PixelIcons";
+import { Bookmark, ChevronLeft, ChevronRight, Search, Settings, User, X } from "@/components/PixelIcons";
 import { Globe, HOME_VIEW, fitView, type Pin } from "@/components/Globe";
 import { SpaceBackground } from "@/components/SpaceBackground";
 import { FILTERS, categoryLabel, NEIGHBOURHOODS, PLACES, altOf, creatives, searchCreatives } from "@/lib/data";
@@ -101,6 +101,13 @@ function Home() {
       : navigate({ to: "/profile/$id", params: { id } });
 
   const highlight = useMemo(() => (ids ? ids.split(",") : []), [ids]);
+  const selectedPins = useMemo(() => allPins.filter((pin) => highlight.includes(pin.id)), [highlight]);
+  const selectedPin = selectedPins.find((pin) => pin.id === preview) ?? selectedPins[0];
+  const selectedIndex = selectedPins.findIndex((pin) => pin.id === selectedPin?.id);
+  const changeSelection = (direction: number) => {
+    const pin = selectedPins[(selectedIndex + direction + selectedPins.length) % selectedPins.length];
+    if (pin) setPreview(pin.id);
+  };
   useEffect(() => { setPreview(null); }, [ids]);
   const visiblePins = useMemo(
     () => (highlight.some((id) => id.startsWith("event:")) ? allPins : pins),
@@ -108,12 +115,10 @@ function Home() {
   );
   const target = useMemo(() => {
     if (!highlight.length) return null;
-    return fitView(
-      allPins
-        .filter((p) => highlight.includes(p.id))
-        .map((p) => [p.lat, p.lng] as [number, number]),
-    );
-  }, [highlight]);
+    if (!selectedPin) return null;
+    const group = fitView(selectedPins.map((pin) => [pin.lat, pin.lng] as [number, number]));
+    return { ...group, lambda: -selectedPin.lng, phi: -selectedPin.lat, altitude: Math.max(0.6, group.altitude ?? 0.6) };
+  }, [highlight, selectedPin, selectedPins]);
 
   return (
     <div className="night relative flex-1 overflow-hidden">
@@ -127,8 +132,10 @@ function Home() {
           reducedMotion={reduced}
           onPin={openPin}
           places={PLACES}
-          previewId={preview}
+          previewId={selectedPin?.id ?? preview}
+          dockedPreview={!!selectedPin}
           onPreview={(id) => {
+            if (selectedPin && (!id || !highlight.includes(id))) return;
             clearTimeout(hideT.current);
             setPreview(id);
           }}
@@ -256,21 +263,28 @@ function Home() {
               {highlight.length} {t("pinned")} <X className="size-3.5" aria-label={t("Clear")} />
             </Link>
             </div>
-            {highlight.length > 1 && (
-              <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-                {visiblePins.filter((pin) => highlight.includes(pin.id)).map((pin) => (
-                  <button key={pin.id} type="button" className="chip min-h-11 shrink-0 gap-2"
-                    aria-pressed={preview === pin.id} onClick={() => setPreview(pin.id)}>
-                    <img src={pin.avatar} alt="" className="size-7 rounded-full object-cover" />
-                    {pin.title}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         )}
       </div>
 
+      {selectedPin && (
+        <section aria-label={selectedPin.title} className="glass absolute inset-x-4 bottom-4 z-20 rounded-lg p-3">
+          <div className="flex items-center justify-between gap-2">
+            <button type="button" className="icon-btn shrink-0" aria-label={t("Previous selection")} title={t("Previous selection")} disabled={selectedPins.length < 2} onClick={() => changeSelection(-1)}><ChevronLeft className="size-4" /></button>
+            <p className="text-xs text-muted-foreground" aria-live="polite">{selectedIndex + 1} / {selectedPins.length}</p>
+            <button type="button" className="icon-btn shrink-0" aria-label={t("Next selection")} title={t("Next selection")} disabled={selectedPins.length < 2} onClick={() => changeSelection(1)}><ChevronRight className="size-4" /></button>
+          </div>
+          <div className="mt-2 flex items-center gap-3">
+            <img src={selectedPin.avatar} alt={selectedPin.avatarAlt ?? selectedPin.title} className="size-12 shrink-0 rounded-full object-cover" />
+            <div className="min-w-0 flex-1" aria-live="polite">
+              <h2 className="break-words text-lg font-bold uppercase">{selectedPin.title}</h2>
+              <p className="text-xs text-muted-foreground">{selectedPin.subtitle}</p>
+              <p className="text-xs text-muted-foreground">{selectedPin.place}</p>
+            </div>
+          </div>
+          <button type="button" className="btn btn-primary mt-3 w-full" onClick={() => openPin(selectedPin.id)}>{t(selectedPin.id.startsWith("event:") ? "View event" : "View profile")}</button>
+        </section>
+      )}
     </div>
   );
 }

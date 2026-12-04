@@ -770,3 +770,6 @@ html.reduce-motion::view-transition-old(root), html.reduce-motion::view-transiti
 .globe-pin-label { display: none; }
 .globe-pin[data-highlight="true"][data-show="false"] .globe-pin-label { display: flex; position: absolute; left: 18px; top: -18px; align-items: center; gap: 5px; min-height: 36px; padding: 3px 7px; border-radius: 8px; background: var(--background); color: var(--pink); border: 1px solid var(--pink); white-space: nowrap; font-size: var(--fs-1); pointer-events: none; }
 .globe-pin-label img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.globe-docked .globe-pop, .globe-docked .globe-pin-label { display: none !important; }
+.globe-docked .globe-pin[data-dim="true"] .globe-dot { pointer-events: none; }
+.globe-docked .globe-pin[data-selected="true"] .globe-dot::after { background: var(--pink); outline: 2px solid var(--foreground); outline-offset: 5px; }
