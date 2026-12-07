@@ -25,3 +25,8 @@
 - [x] Check onboarding steps and updated empty states in the phone preview; seven existing language/offer tests pass. Home hint checked; headless WebGL reported an error, and no globe rendering changes were made.
 - [x] Explain Discover and Be discovered individually, with matching translations and a reminder that neither choice limits access.
 - [x] Remove the two explanatory globe hint lines, retaining “SPIN IT. FIND UR LOT.”; checked in the phone preview.
+
+# Onboarding choice shapes
+
+- [x] Make Both, Discover and Be discovered horizontal rectangles, retaining “or” between the top choices; verified phone and desktop.
+- [x] Make Both a little smaller than the other two rectangles; verified its dimensions on phone and desktop.

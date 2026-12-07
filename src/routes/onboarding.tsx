@@ -146,7 +146,7 @@ function OnboardingPage() {
             <p className="text-center text-sm uppercase text-muted-foreground">{t("or")}</p>
             <Choice active={intent === "discovered"} onClick={() => setIntent("discovered")}>{t("Be discovered")}</Choice>
           </div>
-          <div className="mx-auto mt-6 w-1/2">
+          <div className="mx-auto mt-6 w-2/5 [&>button]:h-16">
             <Choice active={intent === "both"} onClick={() => setIntent("both")}>{t("Both")}</Choice>
           </div>
           <button className="btn btn-primary mt-auto w-full" disabled={!intent} onClick={next}>Next</button>
@@ -211,7 +211,7 @@ function Heading({ title, sub }: { title: string; sub?: string }) {
 
 function Choice({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
   return (
-    <button aria-pressed={active} onClick={onClick} className={`btn aspect-square min-h-14 w-full rounded-2xl ${active ? "btn-primary" : "btn-secondary"}`}>
+    <button aria-pressed={active} onClick={onClick} className={`btn h-20 w-full rounded-2xl ${active ? "btn-primary" : "btn-secondary"}`}>
       {children}
     </button>
   );
