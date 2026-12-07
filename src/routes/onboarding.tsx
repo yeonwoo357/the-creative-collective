@@ -141,16 +141,14 @@ function OnboardingPage() {
       {step === 3 && (
         <div className="flex flex-1 flex-col">
           <Heading title={t("NOBODY MAKES COOL STUFF ALONE.")} sub={t("Find your lot. Show them what you make. Do both. Obviously.")} />
-          <Choice active={intent === "discover"} onClick={() => setIntent("discover")}>{t("Discover")}</Choice>
-          <p className="mt-2 text-center text-sm text-muted-foreground">{t("Looking for ur people? Find creatives to work with or book.")}</p>
-          <p className="my-3 text-center text-sm text-muted-foreground">{t("or")}</p>
-          <Choice active={intent === "discovered"} onClick={() => setIntent("discovered")}>{t("Be discovered")}</Choice>
-          <p className="mt-2 text-center text-sm text-muted-foreground">{t("Want eyes on ur work? Show what you make so people can find and contact you.")}</p>
-          <div className="mt-3">
-            <Choice active={intent === "both"} onClick={() => setIntent("both")}>{t("Both")}</Choice>
-            <p className="mt-2 text-center text-sm text-muted-foreground">{t("Find ur people and get eyes on ur work.")}</p>
+          <div className="grid grid-cols-2 gap-3 [&>button]:min-h-28">
+            <Choice active={intent === "discover"} onClick={() => setIntent("discover")}>{t("Discover")}</Choice>
+            <Choice active={intent === "discovered"} onClick={() => setIntent("discovered")}>{t("Be discovered")}</Choice>
           </div>
-          <p className="mt-4 text-center text-xs text-muted-foreground">{t("Pick what brings you here. You can still do both — no locking you in.")}</p>
+          <p className="my-6 text-center text-sm uppercase text-muted-foreground">{t("or")}</p>
+          <div className="mx-auto w-1/2 [&>button]:min-h-20">
+            <Choice active={intent === "both"} onClick={() => setIntent("both")}>{t("Both")}</Choice>
+          </div>
           <button className="btn btn-primary mt-auto w-full" disabled={!intent} onClick={next}>Next</button>
         </div>
       )}
