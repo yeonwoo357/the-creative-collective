@@ -141,12 +141,12 @@ function OnboardingPage() {
       {step === 3 && (
         <div className="flex flex-1 flex-col">
           <Heading title={t("NOBODY MAKES COOL STUFF ALONE.")} sub={t("Find your lot. Show them what you make. Do both. Obviously.")} />
-          <div className="grid grid-cols-2 gap-3 [&>button]:min-h-28">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <Choice active={intent === "discover"} onClick={() => setIntent("discover")}>{t("Discover")}</Choice>
+            <p className="text-center text-sm uppercase text-muted-foreground">{t("or")}</p>
             <Choice active={intent === "discovered"} onClick={() => setIntent("discovered")}>{t("Be discovered")}</Choice>
           </div>
-          <p className="my-6 text-center text-sm uppercase text-muted-foreground">{t("or")}</p>
-          <div className="mx-auto w-1/2 [&>button]:min-h-20">
+          <div className="mx-auto mt-6 w-1/2">
             <Choice active={intent === "both"} onClick={() => setIntent("both")}>{t("Both")}</Choice>
           </div>
           <button className="btn btn-primary mt-auto w-full" disabled={!intent} onClick={next}>Next</button>
@@ -211,7 +211,7 @@ function Heading({ title, sub }: { title: string; sub?: string }) {
 
 function Choice({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
   return (
-    <button aria-pressed={active} onClick={onClick} className={`btn min-h-14 w-full rounded-full ${active ? "btn-primary" : "btn-secondary"}`}>
+    <button aria-pressed={active} onClick={onClick} className={`btn aspect-square min-h-14 w-full rounded-2xl ${active ? "btn-primary" : "btn-secondary"}`}>
       {children}
     </button>
   );
