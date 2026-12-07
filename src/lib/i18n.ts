@@ -19,6 +19,8 @@ const messages = {
   "U READY ??": {"ja": "準備できた？？", "zh": "准备好了？？", "ko": "준비됐어 ??", "es": "¿TODO LISTO ??"},
   "NOBODY MAKES COOL STUFF ALONE.": {"ja": "ひとりじゃ生まれない、最高のもの。", "zh": "酷东西，没人单打独斗。", "ko": "멋진 건 혼자 만들지 않아.", "es": "NADIE HACE COSAS GUAYS A SOLAS."},
   "Be discovered": { ja: "見つけてもらう", zh: "被发现", ko: "나를 알리기", es: "Que te descubran" },
+  "Both": { ja: "両方", zh: "两者都选", ko: "둘 다", es: "Ambas" },
+  "Find ur people and get eyes on ur work.": { ja: "仲間を見つけて、作品も見てもらおう。", zh: "找到你的同类，也让你的作品被看见。", ko: "네 사람들을 찾고 네 작업도 보여줘.", es: "Encuentra a los tuyos y haz que vean tu trabajo." },
   "View profile": { ja: "プロフィールを見る", zh: "查看个人资料", ko: "프로필 보기", es: "Ver perfil" },
   "View event": { ja: "イベントを見る", zh: "查看活动", ko: "이벤트 보기", es: "Ver evento" },
   "Previous selection": { ja: "前の選択", zh: "上一个", ko: "이전 선택", es: "Selección anterior" },

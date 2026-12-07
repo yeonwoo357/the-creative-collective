@@ -4,7 +4,7 @@ export type Onboarding = {
   name: string;
   email: string;
   location: string;
-  intent: "discover" | "discovered" | "";
+  intent: "discover" | "discovered" | "both" | "";
   done: boolean;
 };
 
