@@ -84,6 +84,7 @@ const messages = {
   Notifications: { ja: "通知", zh: "通知", ko: "알림", es: "Notificaciones" },
   "Terms & Conditions": { ja: "利用規約", zh: "条款与条件", ko: "이용약관", es: "Términos y condiciones" },
   Help: { ja: "ヘルプ", zh: "帮助", ko: "도움말", es: "Ayuda" },
+  "Release notes": { ja: "リリースノート", zh: "更新说明", ko: "릴리스 노트", es: "Notas de la versión" },
   "Not active in this prototype just yet": {
     ja: "この機能はプロトタイプではまだ使えません", zh: "此功能在原型中暂未开放", ko: "프로토타입에서는 아직 사용할 수 없습니다", es: "Aún no está activo en este prototipo",
   },

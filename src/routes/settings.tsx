@@ -82,6 +82,11 @@ function SettingsPage() {
             </button>
           </li>
         ))}
+        <li>
+          <a href="https://claude.ai/artifact/AfDAkqTvTKU1N3PdH4FAti#figma-wireframe" target="_blank" rel="noopener noreferrer" className="flex min-h-14 w-full items-center border-b border-muted px-4 hover:bg-muted">
+            {t("Release notes")}
+          </a>
+        </li>
       </ul>
       <div className="px-4 pt-8">
         <button
