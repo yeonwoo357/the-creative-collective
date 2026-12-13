@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { creatives, getCreative } from "./data";
 import { useLocal } from "./store";
 
@@ -278,8 +279,16 @@ export function useSoloEntry() {
   return useLocal<CompTeam | null>(COMP_SOLO_ENTRY_KEY, null);
 }
 
+// Shared across route mounts, but recreated by a full browser refresh.
+let mockVotesInitialized = false;
+
 export function useCompVotes() {
   const [store, setStore, ready] = useLocal<VoteStore>(COMP_VOTES_KEY, { day: "", ids: [] });
+  useEffect(() => {
+    if (mockVotesInitialized) return;
+    mockVotesInitialized = true;
+    setStore({ day: localDayKey(), ids: [] });
+  }, [setStore]);
   return [store, setStore, ready] as const;
 }
 

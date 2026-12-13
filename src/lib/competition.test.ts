@@ -1,17 +1,35 @@
 import { describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
 import {
   MAX_DAILY_VOTES,
+  COMP_VOTES_KEY,
   SAMPLE_TEAMS,
   activeVotes,
   localDayKey,
   pickNextRandom,
   shuffle,
   toggleVote,
+  useCompVotes,
   votesLeft,
   type VoteStore,
 } from "./competition";
 
 describe("GET NAMED competition data & vote rules", () => {
+  it("restores 4 votes on a fresh page session but preserves votes across route mounts", () => {
+    const day = localDayKey();
+    localStorage.setItem(COMP_VOTES_KEY, JSON.stringify({ day, ids: ["t1", "t2", "t3", "t4"] }));
+    const first = renderHook(() => useCompVotes());
+    expect(votesLeft(first.result.current[0], day)).toBe(4);
+    expect(JSON.parse(localStorage.getItem(COMP_VOTES_KEY) ?? "null").ids).toEqual([]);
+    act(() => { first.result.current[1]({ day, ids: ["t1"] }); });
+    first.unmount();
+    const next = renderHook(() => useCompVotes());
+    expect(votesLeft(next.result.current[0], day)).toBe(3);
+    expect(next.result.current[0].ids).toEqual(["t1"]);
+    next.unmount();
+    localStorage.removeItem(COMP_VOTES_KEY);
+  });
+
   it("seeds 8 sample teams with max 4 members, open spots, a solo team, and 4 entry images each", () => {
     expect(SAMPLE_TEAMS).toHaveLength(8);
     expect(SAMPLE_TEAMS.some((t) => t.openSpots.length > 0)).toBe(true);
